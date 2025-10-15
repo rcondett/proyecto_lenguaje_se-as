@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenguaje de Señas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            padding: 2rem 0;
+        }
+
+        .header-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .header-card h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-card p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .video-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .video-wrapper {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .results-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .gesture-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .gesture-display h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .gesture-display .gesture-text {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .translation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .translation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .translation-card.spanish {
+            border-left-color: #ef4444;
+        }
+
+        .translation-card.english {
+            border-left-color: #3b82f6;
+        }
+
+        .translation-card.kaqchikel {
+            border-left-color: #10b981;
+        }
+
+        .translation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .flag-icon {
+            font-size: 1.5rem;
+        }
+
+        .translation-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .audio-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .audio-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .instructions-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-top: 2rem;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .instruction-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .no-gesture {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .gesture-help-item {
+            background: #f1f5f9;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-card h1 {
+                font-size: 1.5rem;
+            }
+
+            .gesture-display .gesture-text {
+                font-size: 2rem;
+            }
+
+            .translation-text {
+                font-size: 1.2rem;
+            }
+
+            .control-buttons {
+                flex-direction: column;
+            }
+
+            .btn-custom {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <!-- Header -->
+        <div class="header-card">
+            <h1><i class="bi bi-hand-index"></i> Lenguaje de Señas Guatemalteco</h1>
+            <p>Sistema de reconocimiento en tiempo real con traducción multiidioma</p>
+        </div>
+
+        <div class="row">
+            <!-- Video Feed -->
+            <div class="col-lg-7 mb-4">
+                <div class="video-container">
+                    <h4 class="mb-3"><i class="bi bi-camera-video"></i> Detección de gestos en tiempo real</h4>
+                    <div class="video-wrapper">
+                        <img id="videoFeed" src="/video_feed" alt="Video Feed">
+                        <div class="status-badge">
+                            <i class="bi bi-circle-fill"></i>
+                            <span>En Vivo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="instructions-card">
+                    <h4 class="mb-3"><i class="bi bi-info-circle"></i> Instrucciones</h4>
+                    <div class="instruction-item">
+                        <div class="instruction-icon">1</div>
+                        <div>
+                            <strong>Posiciona tu mano</strong>
+                            <p class="mb-0">Coloca tu mano frente a la cámara con buena iluminación, mantén distancia de 30-50cm</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <div class="instruction-icon">2</div>
+                        <div>
+                            <strong>Realiza el gesto</strong>
+                            <p class="mb-0">Mantén el gesto estable por 2-3 segundos para detección precisa</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <div class="instruction-icon">3</div>
+                        <div>
+                            <strong>Escucha la traducción</strong>
+                            <p class="mb-0">Presiona los botones de audio para escuchar en cada idioma</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gestos disponibles -->
+                <div class="instructions-card mt-3">
+                    <h4 class="mb-3"><i class="bi bi-hand-thumbs-up"></i> Gestos Disponibles</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="gesture-help-item">
+                                <strong>🤘 Letras:</strong> A, B, C, D, E, F, L, O
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="gesture-help-item">
+                                <strong>👋 Palabras:</strong> Hola, Gracias, Sí, No
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="gesture-help-item">
+                                <strong>👍 Otros:</strong> Bien, Paz, Excelente
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="gesture-help-item">
+                                <strong>👨‍👩‍👧 Más:</strong> Familia, Amigo, Ayuda
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="col-lg-5">
+                <div class="results-card">
+                    <h4 class="mb-3"><i class="bi bi-translate"></i> Traducciones</h4>
+
+                    <!-- Gesture Display -->
+                    <div class="gesture-display" id="gestureDisplay">
+                        <h3>Gesto Detectado</h3>
+                        <p class="gesture-text no-gesture" id="currentGesture">Esperando gesto...</p>
+                    </div>
+
+                    <!-- Spanish Translation -->
+                    <div class="translation-card spanish">
+                        <div class="translation-header">
+                            <div class="language-label">
+                                <span class="flag-icon">🇬🇹</span>
+                                <span>Español</span>
+                            </div>
+                            <button class="audio-btn" onclick="playAudio('es')" id="audioEs">
+                                <i class="bi bi-volume-up"></i> Escuchar
+                            </button>
+                        </div>
+                        <p class="translation-text" id="translationEs">---</p>
+                    </div>
+
+                    <!-- English Translation -->
+                    <div class="translation-card english">
+                        <div class="translation-header">
+                            <div class="language-label">
+                                <span class="flag-icon">🇺🇸</span>
+                                <span>English</span>
+                            </div>
+                            <button class="audio-btn" onclick="playAudio('en')" id="audioEn">
+                                <i class="bi bi-volume-up"></i> Listen
+                            </button>
+                        </div>
+                        <p class="translation-text" id="translationEn">---</p>
+                    </div>
+
+                    <!-- Kaqchikel Translation -->
+                    <div class="translation-card kaqchikel">
+                        <div class="translation-header">
+                            <div class="language-label">
+                                <span class="flag-icon">🌎</span>
+                                <span>Kaqchikel</span>
+                            </div>
+                            <button class="audio-btn" onclick="playAudio('kaq')" id="audioKaq">
+                                <i class="bi bi-volume-up"></i> Tak'axäx
+                            </button>
+                        </div>
+                        <p class="translation-text" id="translationKaq">---</p>
+                    </div>
+
+                    <!-- Control Buttons -->
+                    <div class="control-buttons">
+                        <button class="btn btn-custom btn-reset" onclick="resetGesture()">
+                            <i class="bi bi-arrow-clockwise"></i> Reiniciar
+                        </button>
+                    </div>
+
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentTranslations = {};
+        let pollingInterval;
+
+        // Iniciar polling para obtener gestos detectados
+        function startPolling() {
+            pollingInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/get_current_gesture');
+                    const data = await response.json();
+                    
+                    if (data.gesture && data.translations) {
+                        updateDisplay(data.gesture, data.translations);
+                    }
+                } catch (error) {
+                    console.error('Error al obtener gesto:', error);
+                }
+            }, 500);
+        }
+
+        // Actualizar la visualización con el gesto y traducciones
+        function updateDisplay(gesture, translations) {
+            const gestureElement = document.getElementById('currentGesture');
+            gestureElement.textContent = gesture.toUpperCase();
+            gestureElement.classList.remove('no-gesture');
+            
+            currentTranslations = translations;
+            
+            document.getElementById('translationEs').textContent = translations.es || '---';
+            document.getElementById('translationEn').textContent = translations.en || '---';
+            document.getElementById('translationKaq').textContent = translations.kaq || '---';
+            
+            // Habilitar botones de audio
+            document.getElementById('audioEs').disabled = false;
+            document.getElementById('audioEn').disabled = false;
+            document.getElementById('audioKaq').disabled = false;
+        }
+
+        // Reproducir audio
+        async function playAudio(lang) {
+            const text = currentTranslations[lang];
+            if (!text) return;
+            
+            const button = document.getElementById(`audio${lang.charAt(0).toUpperCase() + lang.slice(1)}`);
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="bi bi-hourglass-split"></i> Cargando...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch('/generate_audio', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text, lang })
+                });
+                
+                const data = await response.json();
+                
+                if (data.audio) {
+                    const audio = new Audio('data:audio/mp3;base64,' + data.audio);
+                    audio.play();
+                    
+                    audio.onended = () => {
+                        button.innerHTML = originalHTML;
+                        button.disabled = false;
+                    };
+                } else {
+                    throw new Error('No se pudo generar el audio');
+                }
+            } catch (error) {
+                console.error('Error al reproducir audio:', error);
+                alert('Error al generar el audio');
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+            }
+        }
+
+        // Reiniciar detección
+        async function resetGesture() {
+            try {
+                await fetch('/reset_gesture', { method: 'POST' });
+                
+                document.getElementById('currentGesture').textContent = 'Esperando gesto...';
+                document.getElementById('currentGesture').classList.add('no-gesture');
+                document.getElementById('translationEs').textContent = '---';
+                document.getElementById('translationEn').textContent = '---';
+                document.getElementById('translationKaq').textContent = '---';
+                
+                currentTranslations = {};
+                
+                // Deshabilitar botones de audio
+                document.getElementById('audioEs').disabled = true;
+                document.getElementById('audioEn').disabled = true;
+                document.getElementById('audioKaq').disabled = true;
+            } catch (error) {
+                console.error('Error al reiniciar:', error);
+            }
+        }
+
+        // Iniciar cuando se carga la página
+        window.addEventListener('load', () => {
+            startPolling();
+            
+            // Deshabilitar botones de audio inicialmente
+            document.getElementById('audioEs').disabled = true;
+            document.getElementById('audioEn').disabled = true;
+            document.getElementById('audioKaq').disabled = true;
+        });
+
+        // Limpiar interval al cerrar la página
+        window.addEventListener('beforeunload', () => {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+            }
+        });
+    </script>
+</body>
+</html>

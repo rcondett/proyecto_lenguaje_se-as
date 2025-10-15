@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="static\icon/favicon.ico">
+    <title>Proyecto Lenguaje de Señas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 2rem 0;
+        }
+
+        .header-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .header-card h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .header-card p {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+
+        .video-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .camera-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50px;
+            margin-bottom: 1rem;
+            border: 2px solid #10b981;
+        }
+
+        .camera-status.off {
+            background: rgba(107, 114, 128, 0.1);
+            border-color: #6b7280;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse-dot 2s infinite;
+        }
+
+        .status-dot.off {
+            background: #6b7280;
+            animation: none;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .video-wrapper {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .results-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .gesture-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .gesture-display h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .gesture-display .gesture-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .no-gesture {
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+        }
+
+        .stats-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .stats-card h5 {
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stats-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .stats-label {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .stats-value {
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .translation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .translation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .translation-card.spanish {
+            border-left-color: #ef4444;
+        }
+
+        .translation-card.english {
+            border-left-color: #3b82f6;
+        }
+
+        .translation-card.kaqchikel {
+            border-left-color: #10b981;
+        }
+
+        .translation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .flag-icon {
+            font-size: 1.5rem;
+        }
+
+        .translation-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .audio-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .audio-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .audio-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-camera {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-camera:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-camera.off {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        }
+
+        .instructions-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .instructions-card h4 {
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .instruction-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .gesture-list {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .gesture-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .gesture-list::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .gesture-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .gesture-item {
+            background: white;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .gesture-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left-color: #667eea;
+        }
+
+        .gesture-item .badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-card h1 {
+                font-size: 1.5rem;
+            }
+
+            .gesture-display .gesture-text {
+                font-size: 2rem;
+            }
+
+            .translation-text {
+                font-size: 1.2rem;
+            }
+
+            .control-buttons {
+                flex-direction: column;
+            }
+
+            .btn-custom {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .gesture-list {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header-card">
+            <h1>Lenguaje de Señas Guatemalteco</h1>
+            <p>Sistema de reconocimiento en tiempo real con traducción multiidioma</p>
+            <p></p>
+        </div>
+
+        <div class="row">
+            <!-- Columna Izquierda: Video y Controles -->
+            <div class="col-lg-7">
+                <!-- Video Feed -->
+                <div class="video-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="bi bi-camera-video"></i> Cámara en Vivo</h4>
+                        <div class="camera-status" id="cameraStatus">
+                            <div class="status-dot" id="statusDot"></div>
+                            <span id="statusText">Cámara Encendida</span>
+                        </div>
+                    </div>
+                    <div class="video-wrapper">
+                        <img id="videoFeed" src="/video_feed" alt="Video Feed">
+                        <div class="status-badge">
+                            <i class="bi bi-circle-fill"></i>
+                            <span>En Vivo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instrucciones -->
+                <div class="instructions-card">
+                    <h4><i class="bi bi-info-circle"></i> Instrucciones de Uso</h4>
+                    <div class="instruction-item">
+                        <div class="instruction-icon">1</div>
+                        <div>
+                            <strong>Posiciona tu mano</strong>
+                            <p class="mb-0 text-muted">Coloca tu mano frente a la cámara con buena iluminación, mantén distancia de 30-50cm</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <div class="instruction-icon">2</div>
+                        <div>
+                            <strong>Realiza el gesto</strong>
+                            <p class="mb-0 text-muted">Mantén el gesto estable por 2-3 segundos para detección precisa</p>
+                        </div>
+                    </div>
+                    <div class="instruction-item">
+                        <div class="instruction-icon">3</div>
+                        <div>
+                            <strong>Escucha la traducción</strong>
+                            <p class="mb-0 text-muted">Presiona los botones de audio para escuchar en cada idioma</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Gestos -->
+                <div class="instructions-card">
+                    <h4><i class="bi bi-hand-thumbs-up"></i> Gestos Disponibles (<span id="totalGestures">0</span>)</h4>
+                    <div class="gesture-list" id="gestureList">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Cargando gestos disponibles...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Resultados y Traducciones -->
+            <div class="col-lg-5">
+                <div class="results-card">
+                    <h4 class="mb-3"><i class="bi bi-translate"></i> Traducciones en Tiempo Real</h4>
+
+                    <!-- Gesto Detectado -->
+                    <div class="gesture-display" id="gestureDisplay">
+                        <h3>Gesto Detectado</h3>
+                        <p class="gesture-text no-gesture" id="currentGesture">Esperando gesto...</p>
+                    </div>
+
+                    <!-- Parámetros de Detección -->
+                    <div class="stats-card">
+                        <h5><i class="bi bi-bar-chart"></i> Parámetros de Detección</h5>
+                        <div class="stats-item">
+                            <span class="stats-label">Confianza Mínima:</span>
+                            <span class="stats-value" id="minConfidence">--</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Frames Consecutivos:</span>
+                            <span class="stats-value" id="minFrames">--</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Tiempo de Espera:</span>
+                            <span class="stats-value" id="cooldown">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Traducción Español -->
+                    <div class="translation-card spanish">
+                        <div class="translation-header">
+                            <div class="language-label">
+                                <span class="flag-icon">🇬🇹</span>
+                                <span>Español</span>
+                            </div>
+                            <button class="audio-btn" onclick="playAudio('es')" id="audioEs" disabled>
+                                <i class="bi bi-volume-up"></i> Escuchar
+                            </button>
+                        </div>
+                        <p class="translation-text" id="translationEs">---</p>
+                    </div>
+
+                    <!-- Traducción Inglés -->
+                    <div class="translation-card english">
+                        <div class="translation-header">
+                            <div class="language-label">
+                                <span class="flag-icon">🇺🇸</span>
+                                <span>English</span>
+                            </div>
+                            <button class="audio-btn" onclick="playAudio('en')" id="audioEn" disabled>
+                                <i class="bi bi-volume-up"></i> Listen
+                            </button>
+                        </div>
+                        <p class="translation-text" id="translationEn">---</p>
+                    </div>
+
+                    <!-- Traducción Kaqchikel -->
+                    <div class="translation-card kaqchikel">
+                        <div class="translation-header">
+                            <div class="language-label">
+                                <span class="flag-icon">🌎</span>
+                                <span>Kaqchikel</span>
+                            </div>
+                            <button class="audio-btn" onclick="playAudio('kaq')" id="audioKaq" disabled>
+                                <i class="bi bi-volume-up"></i> Tak'axäx
+                            </button>
+                        </div>
+                        <p class="translation-text" id="translationKaq">---</p>
+                    </div>
+
+                    <!-- Botones de Control -->
+                    <div class="control-buttons mt-4">
+                        <button class="btn btn-custom btn-camera" onclick="toggleCamera()" id="cameraBtn">
+                            <i class="bi bi-camera-video-off"></i>
+                            <span id="cameraBtnText">Apagar Cámara</span>
+                        </button>
+                        <button class="btn btn-custom btn-reset" onclick="resetGesture()">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            <span>Reiniciar</span>
+                        </button>
+                    </div>
+
+                    <!-- Parámetros de Detección -->
+                    <div class="stats-card mt-5">
+                        <h5><i class="bi bi-bar-chart"></i> Características Principales</h5>
+                        <div class="stats-item">
+                            <span class="stats-label">Procesamiento en tiempo real</span>
+                            <span>100%</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Soporte Multilingüe</span>
+                            <span>100%</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Diseño Responsive</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <!-- Parámetros de Detección -->
+                    <div class="stats-card mt-5">
+                        <h5><i class="bi bi-bar-chart"></i> Parámetros de Detección</h5>
+                        <div class="stats-item">
+                            <span class="stats-label">Confianza Mínima:</span>
+                            <span class="stats-value" id="minConfidence">--</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Frames Consecutivos:</span>
+                            <span class="stats-value" id="minFrames">--</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Tiempo de Espera:</span>
+                            <span class="stats-value" id="cooldown">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentTranslations = {};
+        let pollingInterval;
+        let cameraActive = true;
+
+        // Cargar parámetros de detección
+        async function loadDetectionParams() {
+            try {
+                const response = await fetch('/get_detection_params');
+                const data = await response.json();
+                
+                document.getElementById('minConfidence').textContent = `${Math.round(data.min_confidence * 100)}%`;
+                document.getElementById('minFrames').textContent = data.min_consecutive_frames;
+                document.getElementById('cooldown').textContent = `${data.cooldown_time}s`;
+                document.getElementById('totalGestures').textContent = data.total_gestures;
+            } catch (error) {
+                console.error('Error al cargar parámetros:', error);
+            }
+        }
+
+        // Cargar lista de gestos disponibles
+        async function loadGestureList() {
+            try {
+                const response = await fetch('/get_available_gestures');
+                const data = await response.json();
+                
+                const listContainer = document.getElementById('gestureList');
+                listContainer.innerHTML = '';
+                
+                data.gestures.forEach((gesture, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'gesture-item';
+                    item.innerHTML = `
+                        <span><strong>${index + 1}.</strong> ${gesture.name}</span>
+                        <span class="badge">${gesture.id}</span>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            } catch (error) {
+                console.error('Error al cargar gestos:', error);
+                document.getElementById('gestureList').innerHTML = '<p class="text-center text-danger">Error al cargar gestos</p>';
+            }
+        }
+
+        // Alternar estado de la cámara
+        async function toggleCamera() {
+            try {
+                const response = await fetch('/toggle_camera', { method: 'POST' });
+                const data = await response.json();
+                
+                cameraActive = data.camera_active;
+                updateCameraUI(cameraActive);
+                
+                if (!cameraActive) {
+                    resetDisplay();
+                }
+            } catch (error) {
+                console.error('Error al cambiar estado de cámara:', error);
+                alert('Error al cambiar el estado de la cámara');
+            }
+        }
+
+        // Actualizar interfaz de cámara
+        function updateCameraUI(active) {
+            const cameraBtn = document.getElementById('cameraBtn');
+            const cameraBtnText = document.getElementById('cameraBtnText');
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            const cameraStatus = document.getElementById('cameraStatus');
+            
+            if (active) {
+                cameraBtn.classList.remove('off');
+                cameraBtn.querySelector('i').className = 'bi bi-camera-video-off';
+                cameraBtnText.textContent = 'Apagar Cámara';
+                statusText.textContent = 'Cámara Encendida';
+                statusDot.classList.remove('off');
+                cameraStatus.classList.remove('off');
+            } else {
+                cameraBtn.classList.add('off');
+                cameraBtn.querySelector('i').className = 'bi bi-camera-video';
+                cameraBtnText.textContent = 'Encender Cámara';
+                statusText.textContent = 'Cámara Apagada';
+                statusDot.classList.add('off');
+                cameraStatus.classList.add('off');
+            }
+        }
+
+        // Verificar estado de cámara
+        async function checkCameraState() {
+            try {
+                const response = await fetch('/get_camera_state');
+                const data = await response.json();
+                cameraActive = data.camera_active;
+                updateCameraUI(cameraActive);
+            } catch (error) {
+                console.error('Error al verificar estado:', error);
+            }
+        }
+
+        // Iniciar polling
+        function startPolling() {
+            pollingInterval = setInterval(async () => {
+                if (!cameraActive) return;
+                
+                try {
+                    const response = await fetch('/get_current_gesture');
+                    const data = await response.json();
+                    
+                    if (data.gesture && data.translations) {
+                        updateDisplay(data.gesture, data.translations);
+                    }
+                } catch (error) {
+                    console.error('Error al obtener gesto:', error);
+                }
+            }, 500);
+        }
+
+        // Actualizar visualización
+        function updateDisplay(gesture, translations) {
+            const gestureElement = document.getElementById('currentGesture');
+            gestureElement.textContent = gesture.toUpperCase().replace(/_/g, ' ');
+            gestureElement.classList.remove('no-gesture');
+            
+            currentTranslations = translations;
+            
+            document.getElementById('translationEs').textContent = translations.es || '---';
+            document.getElementById('translationEn').textContent = translations.en || '---';
+            document.getElementById('translationKaq').textContent = translations.kaq || '---';
+            
+            document.getElementById('audioEs').disabled = false;
+            document.getElementById('audioEn').disabled = false;
+            document.getElementById('audioKaq').disabled = false;
+        }
+
+        // Limpiar visualización
+        function resetDisplay() {
+            document.getElementById('currentGesture').textContent = 'Esperando gesto...';
+            document.getElementById('currentGesture').classList.add('no-gesture');
+            document.getElementById('translationEs').textContent = '---';
+            document.getElementById('translationEn').textContent = '---';
+            document.getElementById('translationKaq').textContent = '---';
+            
+            currentTranslations = {};
+            
+            document.getElementById('audioEs').disabled = true;
+            document.getElementById('audioEn').disabled = true;
+            document.getElementById('audioKaq').disabled = true;
+        }
+
+        // Reproducir audio
+        async function playAudio(lang) {
+            const text = currentTranslations[lang];
+            if (!text) return;
+            
+            const button = document.getElementById(`audio${lang.charAt(0).toUpperCase() + lang.slice(1)}`);
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="bi bi-hourglass-split"></i> Cargando...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch('/generate_audio', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ text, lang })
+                });
+                
+                const data = await response.json();
+                
+                if (data.audio) {
+                    const audio = new Audio('data:audio/mp3;base64,' + data.audio);
+                    audio.play();
+                    audio.onended = () => {
+                        button.innerHTML = originalHTML;
+                        button.disabled = false;
+                    };
+                } else {
+                    throw new Error('No se pudo generar el audio');
+                }
+            } catch (error) {
+                console.error('Error al reproducir audio:', error);
+                alert('Error al generar el audio');
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+            }
+        }
+
+        // Reiniciar detección
+        async function resetGesture() {
+            try {
+                await fetch('/reset_gesture', { method: 'POST' });
+                resetDisplay();
+            } catch (error) {
+                console.error('Error al reiniciar:', error);
+            }
+        }
+
+        // Inicializar aplicación
+        window.addEventListener('load', () => {
+            loadDetectionParams();
+            loadGestureList();
+            checkCameraState();
+            startPolling();
+        });
+
+        // Limpiar al cerrar
+        window.addEventListener('beforeunload', () => {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+            }
+        });
+    </script>
+</body>
+</html>
